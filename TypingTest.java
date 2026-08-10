@@ -4,13 +4,13 @@ package TypingTest;
 import java.util.Scanner;
 import java.time.Instant;
 import java.time.Duration;
+import java.lang.Math;
+
 
 class TypingTest{
   public static void main(String[] args) {
-    
-    String texta = "Java is a very rhobust and secure language.";
-    String textb = "Java Is an Object Oriented Programming language.";
-    String textc = "Java is easy to read and reliable for DSA.";
+
+    String texta = "Java is a very rhobust and secure language. Java is an Object Oriented Programming language. Java is easy to read and reliable for DSA.";
 
 
     Scanner sc = new Scanner(System.in);
@@ -25,41 +25,49 @@ class TypingTest{
 
     Duration timea = Duration.between(start, end);
 
-
-
-    System.out.println(textb);
-    start = Instant.now();
-    String userTextb = sc.nextLine();
-    end = Instant.now();
-
-    Duration timeb = Duration.between(start, end);
-
-
-
-    System.out.println(textc);
-    start = Instant.now();
-    String userTextc = sc.nextLine();
-    end = Instant.now();
-
-    Duration timec = Duration.between(start, end);
-
     System.out.println("Great!! calculating Words per minute");
 
     int worda = userTexta.trim().isEmpty() ? 0 : userTexta.split("\\s+").length;
-    int wordb = userTextb.trim().isEmpty() ? 0 : userTextb.split("\\s+").length;
-    int wordc = userTextc.trim().isEmpty() ? 0 : userTextc.split("\\s+").length;
 
     double minutesa = timea.toMillis() / 60000.0;
-    double minutesb = timeb.toMillis() / 60000.0;
-    double minutesc = timec.toMillis() / 60000.0;
 
     double wpma = worda / minutesa;
-    double wpmb = wordb / minutesb;
-    double wpmc = wordc / minutesc;
-    
-    int WordPerMin = (int) ((wpma+wpmb+wpmc)/3);
+
+    int WordPerMin = (int) wpma;
 
     System.out.println("Your Words per minute are : "+  WordPerMin);
 
+
+    int[][] arr;
+
+    arr = new int[texta.length() + 1][userTexta.length() + 1];
+    for (int i = 0; i <texta.length(); i++){
+      arr[i][0] = i+1;
+    }
+    for (int i = 0; i <texta.length(); i++){
+      arr[0][i] = i+1;
+    }
+
+
+    for (int i = 1; i <=userTexta.length(); i++){
+      for (int j = 1; j <= texta.length(); j++){
+        if(texta.charAt(j-1) == userTexta.charAt(i-1)){
+          arr[i][j] = arr[i-1][j-1];
+        }
+        else{
+          arr[i][j] = Math.min(arr[i-1][j-1], Math.min(arr[i-1][j], arr[i][j-1])) + 1;
+        }
+      }
+    }
+
+    int error = arr[userTexta.length()][texta.length()];
+
+    double accuracy = 0;
+    if (!texta.isEmpty()) {
+      accuracy = ((double) (texta.length() - error) / texta.length()) * 100;
+    }
+    accuracy = Math.max(0, accuracy);
+    System.out.printf("Accuracy is: %.2f%%%n", accuracy);
+    sc.close();
   }
 }
